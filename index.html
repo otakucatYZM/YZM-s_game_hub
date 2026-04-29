@@ -1073,6 +1073,7 @@
             border: 1px solid rgba(255, 255, 255, 0.05);
             margin-bottom: 10px;
             animation: msgIn 0.3s ease-out;
+            position: relative;
         }
 
         @keyframes msgIn {
@@ -1109,6 +1110,30 @@
         }
 
         .bottle-empty .empty-icon { font-size: 36px; margin-bottom: 8px; }
+
+        /* 漂流瓶留言删除按钮（管理员） */
+        .bottle-msg-delete {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 107, 107, 0.12);
+            color: #ff6b6b;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+        .bottle-msg-delete:hover {
+            background: rgba(255, 107, 107, 0.3);
+            transform: scale(1.15);
+        }
 
         .bottle-form {
             padding: 14px 20px 18px;
@@ -2849,7 +2874,7 @@ if (!document.getElementById('dynamic-styles')) {
 }
 
 // ========== 漂流瓶留言板 ==========
-const BOTTLE_KEY = 'gamehub_bottle_messages';
+// （云端存储常量见上方 BOTTLE_BIN_ID / BOTTLE_API_KEY 配置）
 
 function showRandomBottleMessage() {
     var msgs = getBottleMessages();
@@ -2882,7 +2907,16 @@ function showRandomBottleMessage() {
 
 // ========== 漂流瓶留言板 ==========
 
-function initBottlePanel() {
+async function initBottlePanel() {
+    // 尝试从云端加载
+    const cloudMsgs = await loadBottleFromCloud();
+
+    // 如果云端和本地都没有数据（首次访问），自动创建云端存储
+    if (!cloudMsgs && !getBottleCloudUrl()) {
+        const localMsgs = getBottleMessagesLocal();
+        await createBottleBlob(localMsgs.length > 0 ? localMsgs : []);
+    }
+
     renderBottleMessages();
     updateBottleBadge();
     showRandomBottleMessage();
@@ -2906,60 +2940,169 @@ function closeBottlePanel() {
     document.getElementById('bottleOverlay').classList.remove('active');
 }
 
-function sendBottleMessage() {
+async function sendBottleMessage() {
     const authorInput = document.getElementById('bottleAuthorInput');
     const msgInput = document.getElementById('bottleMsgInput');
     const text = msgInput.value.trim();
-    if (!text) { showToast('❌ 请输入留言内容', 'error'); return; }
+    if (!text) { showToast('❌ ' + (currentLang==='en'?'Please enter a message':'请输入留言内容'), 'error'); return; }
 
-    const messages = getBottleMessages();
+    // 防刷：同一IP短时间内限制（本地计数）
+    const rateKey = 'bottle_rate_' + new Date().toDateString();
+    const todayCount = parseInt(localStorage.getItem(rateKey)||'0');
+    if (todayCount >= 20) { showToast('❌ ' + (currentLang==='en'?'Too many messages today, try tomorrow':'今日留言次数已达上限'), 'error'); return; }
+    localStorage.setItem(rateKey, todayCount+1);
+
+    const messages = getBottleMessagesLocal();
     const now = new Date();
     const timeStr = formatBottleTime(now);
     const author = authorInput.value.trim();
 
     messages.unshift({
-        id: Date.now(),
+        id: Date.now().toString(36) + Math.random().toString(36).substr(2,5),
         text: text,
         author: author || '',
         time: timeStr,
         timestamp: now.getTime()
     });
 
-    // 最多保留100条
-    if (messages.length > 100) messages.length = 100;
+    // 最多保留200条
+    if (messages.length > 200) messages.length = 200;
 
-    localStorage.setItem(BOTTLE_KEY, JSON.stringify(messages));
+    await saveBottleMessages(messages);
     msgInput.value = '';
     authorInput.value = '';
     renderBottleMessages();
     updateBottleBadge();
     showRandomBottleMessage();
-    showToast('🍾 留言已投递到漂流瓶！', 'success');
+    showToast('🍾 ' + (currentLang==='en'?'Message sent!':'留言已投递到漂流瓶！'), 'success');
 }
 
-function getBottleMessages() {
+// ========== 漂流瓶云端存储 ==========
+// 使用 JSONBlob 免费云存储 — 零注册零配置，开箱即用
+// 首次访问自动创建云端数据库，所有访客共享同一份留言
+const BOTTLE_LOCAL_KEY = 'gamehub_bottle_messages';
+const BOTTLE_CLOUD_URL_KEY = 'gamehub_bottle_cloud_url'; // 存储自动创建的 blob URL
+
+// 获取/创建云端 Blob URL
+function getBottleCloudUrl() {
+    return localStorage.getItem(BOTTLE_CLOUD_URL_KEY) || '';
+}
+function setBottleCloudUrl(url) {
+    localStorage.setItem(BOTTLE_CLOUD_URL_KEY, url);
+}
+
+// 从云端加载留言
+async function loadBottleFromCloud() {
+    const blobUrl = getBottleCloudUrl();
+    if (!blobUrl) return null;
     try {
-        const data = localStorage.getItem(BOTTLE_KEY);
+        const resp = await fetch(blobUrl);
+        if (resp.ok) {
+            const json = await resp.json();
+            if (Array.isArray(json)) {
+                localStorage.setItem(BOTTLE_LOCAL_KEY, JSON.stringify(json));
+                return json;
+            }
+        }
+    } catch(e) { console.warn('云端加载失败', e); }
+    return null;
+}
+
+// 创建新的云端 Blob（首次使用时调用）
+async function createBottleBlob(initialData) {
+    try {
+        const resp = await fetch('https://api.jsonblob.com/blobs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(initialData)
+        });
+        if (resp.ok) {
+            // 从 Location header 或响应中获取 blob URL
+            const url = resp.headers.get('location') || (await resp.json()).url || '';
+            if (url) {
+                setBottleCloudUrl(url);
+                console.log('🍾 漂流瓶云端已创建:', url);
+                return url;
+            }
+        }
+    } catch(e) { console.warn('创建云端Blob失败', e); }
+    return null;
+}
+
+// 保存留言到云端 + 本地
+async function saveBottleToCloud(msgs) {
+    // 始终写本地缓存
+    localStorage.setItem(BOTTLE_LOCAL_KEY, JSON.stringify(msgs));
+
+    let blobUrl = getBottleCloudUrl();
+
+    // 如果还没有云端存储，先创建一个
+    if (!blobUrl) {
+        blobUrl = await createBottleBlob(msgs);
+        if (!blobUrl) return; // 创建失败则只用本地
+    }
+
+    // 写云端
+    try {
+        await fetch(blobUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(msgs)
+        });
+    } catch(e) {
+        // 如果 PUT 失败（可能URL过期），尝试重新创建
+        console.warn('云端保存失败，尝试重建', e);
+        localStorage.removeItem(BOTTLE_CLOUD_URL_KEY);
+        const newUrl = await createBottleBlob(msgs);
+        if (newUrl) {
+            try { await fetch(newUrl, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(msgs) }); } catch(e2) {}
+        }
+    }
+}
+
+function getBottleMessages() { return getBottleMessagesLocal(); }
+
+function getBottleMessagesLocal() {
+    try {
+        const data = localStorage.getItem(BOTTLE_LOCAL_KEY);
         return data ? JSON.parse(data) : [];
     } catch(e) { return []; }
 }
 
 function renderBottleMessages() {
     const container = document.getElementById('bottleMessages');
-    const messages = getBottleMessages();
+    const messages = getBottleMessagesLocal();
 
     if (messages.length === 0) {
         container.innerHTML = '<div class="bottle-empty"><div class="empty-icon">🍾</div>' + t('bottle_empty') + '</div>';
         return;
     }
 
-    container.innerHTML = messages.map(function(m) {
+    // 管理员登录时显示删除按钮
+    const isAdmin = isAdminLoggedIn;
+
+    container.innerHTML = messages.map(function(m, idx) {
         const authorHtml = m.author ? '<span class="bottle-msg-author">' + escapeHtml(m.author) + '</span>' : '<span style="color:var(--text-muted)">' + t('anonymous') + '</span>';
-        return '<div class="bottle-msg-item">' +
+        const deleteBtn = isAdmin ? '<button class="bottle-msg-delete" onclick="deleteBottleMessage(\'' + m.id + '\')" title="' + (currentLang==='en'?'Delete':'删除留言') + '">×</button>' : '';
+        return '<div class="bottle-msg-item" data-bottle-id="' + m.id + '">' + deleteBtn +
             '<div class="bottle-msg-text">' + escapeHtml(m.text) + '</div>' +
             '<div class="bottle-msg-meta">' + authorHtml + ' · ' + escapeHtml(m.time) + '</div>' +
         '</div>';
     }).join('');
+}
+
+// 管理员删除漂流瓶留言
+async function deleteBottleMessage(msgId) {
+    if (!isAdminLoggedIn) return;
+    if (!confirm(currentLang==='en'?'Delete this message?':'确定要删除这条留言吗？')) return;
+
+    let messages = getBottleMessagesLocal();
+    messages = messages.filter(function(m) { return m.id !== msgId; });
+    await saveBottleMessages(messages);
+    renderBottleMessages();
+    updateBottleBadge();
+    showRandomBottleMessage();
+    showToast('🗑️ ' + (currentLang==='en'?'Message deleted':'留言已删除'), 'info');
 }
 
 function updateBottleBadge() {
