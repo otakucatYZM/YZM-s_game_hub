@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 游戏合集 - Game Hub</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6c5ce7;
+            --primary-light: #a29bfe;
+            --accent: #00cec9;
+            --accent2: #fd79a8;
+            --bg-dark: #0a0a1a;
+            --bg-card: #12122a;
+            --bg-card-hover: #1a1a3a;
+            --text: #e0e0f0;
+            --text-muted: #8888aa;
+            --border: #2a2a4a;
+            --glow: rgba(108, 92, 231, 0.3);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 动态背景 */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-animation .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .bg-animation .orb:nth-child(1) {
+            width: 600px;
+            height: 600px;
+            background: var(--primary);
+            top: -200px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .bg-animation .orb:nth-child(2) {
+            width: 500px;
+            height: 500px;
+            background: var(--accent);
+            top: 50%;
+            right: -150px;
+            animation-delay: -7s;
+        }
+
+        .bg-animation .orb:nth-child(3) {
+            width: 400px;
+            height: 400px;
+            background: var(--accent2);
+            bottom: -100px;
+            left: 30%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -30px) scale(1.1); }
+            50% { transform: translate(-30px, 50px) scale(0.95); }
+            75% { transform: translate(30px, 20px) scale(1.05); }
+        }
+
+        /* 粒子效果 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 0.8; transform: scale(1); }
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* 导航栏 */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+        }
+
+        nav .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero 区域 */
+        .hero {
+            text-align: center;
+            padding: 100px 0 60px;
+        }
+
+        /* ========== Hero 漂流瓶卡片 ========== */
+        .hero-bottle {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 28px;
+            padding: 18px 32px 22px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 206, 201, 0.2);
+            background: rgba(0, 206, 201, 0.04);
+            cursor: pointer;
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bottle::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at center, rgba(0,206,201,0.08) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .hero-bottle:hover {
+            border-color: rgba(0, 206, 201, 0.45);
+            background: rgba(0, 206, 201, 0.08);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(0, 206, 201, 0.15);
+        }
+
+        .hero-bottle:hover::before { opacity: 1; }
+        .hero-bottle:active { transform: translateY(0) scale(0.98); }
+
+        .bottle-icon {
+            font-size: 30px;
+            animation: bottleFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(0,206,201,0.3));
+        }
+
+        .bottle-label {
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .bottle-preview {
+            min-height: 36px;
+            max-width: 380px;
+            text-align: center;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .preview-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            word-break: break-word;
+            transition: all 0.3s ease;
+        }
+
+        .preview-author {
+            font-size: 11px;
+            color: var(--accent);
+            margin-top: 4px;
+            transition: all 0.3s ease;
+            min-height: 14px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border: 1px solid var(--primary);
+            border-radius: 50px;
+            font-size: 13px;
+            color: var(--primary-light);
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: pulse-border 2s infinite;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: 0 0 0 0 var(--glow); }
+            50% { box-shadow: 0 0 20px 4px var(--glow); }
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(36px, 6vw, 72px);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, var(--primary-light), var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% 200%;
+            animation: gradient-shift 4s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.8;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* 筛选栏 */
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 24px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            border-color: var(--primary);
+            color: var(--primary-light);
+            background: rgba(108, 92, 231, 0.1);
+            box-shadow: 0 0 20px rgba(108, 92, 231, 0.15);
+        }
+
+        /* 游戏卡片 */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 28px;
+            padding: 20px 0 80px;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 60px rgba(108, 92, 231, 0.2);
+            background: var(--bg-card-hover);
+        }
+
+        .game-card .card-image {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+        }
+
+        .game-card .card-image .game-thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s;
+        }
+
+        .game-card:hover .card-image .game-thumbnail {
+            transform: scale(1.1);
+        }
+
+        .game-card .card-image .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, transparent 40%, rgba(10, 10, 26, 0.9) 100%);
+        }
+
+        .game-card .card-image .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s;
+            box-shadow: 0 0 30px var(--glow);
+        }
+
+        .game-card:hover .card-image .play-btn {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .play-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+            margin-left: 3px;
+        }
+
+        .game-card .card-image .rating-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+        }
+
+        .rating-high {
+            background: rgba(0, 206, 201, 0.2);
+            color: var(--accent);
+            border: 1px solid rgba(0, 206, 201, 0.3);
+        }
+
+        .game-card .card-image .genre-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            background: rgba(108, 92, 231, 0.2);
+            color: var(--primary-light);
+            border: 1px solid rgba(108, 92, 231, 0.3);
+        }
+
+        .card-content {
+            padding: 24px;
+        }
+
+        .card-content h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+
+        .game-card:hover .card-content h3 {
+            color: var(--primary-light);
+        }
+
+        .card-content .developer {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .card-content .description {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 18px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .card-tags span {
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .platform-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .platform-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .play-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .play-link:hover {
+            box-shadow: 0 0 25px var(--glow);
+            transform: scale(1.05);
+        }
+
+        /* 游戏详情模态框 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            max-width: 900px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(40px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+        }
+
+        .modal-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-header .modal-overlay-gradient {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(transparent, var(--bg-card));
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+            z-index: 2;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 0 32px 32px;
+        }
+
+        .modal-body h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .modal-meta {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .modal-meta .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .modal-meta .meta-item .star {
+            color: #f1c40f;
+        }
+
+        .modal-desc {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .modal-section {
+            margin-bottom: 24px;
+        }
+
+        .modal-section h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary-light);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 8px;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .control-item kbd {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(108, 92, 231, 0.2);
+            border: 1px solid rgba(108, 92, 231, 0.3);
+            border-radius: 4px;
+            font-family: 'Orbitron', monospace;
+            font-size: 11px;
+            color: var(--primary-light);
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .features-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+
+        .feature-item .feature-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .feature-item .feature-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .feature-item .feature-text strong {
+            color: var(--text);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .modal-play-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 36px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            text-decoration: none;
+            font-family: 'Orbitron', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+            margin-top: 8px;
+        }
+
+        .modal-play-btn:hover {
+            box-shadow: 0 0 40px rgba(108, 92, 231, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* 页脚 */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        footer .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 16px;
+        }
+
+        footer .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        footer .footer-links a:hover {
+            color: var(--primary-light);
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 60px 0 40px;
+            }
+
+            .hero-stats {
+                gap: 24px;
+            }
+
+            .modal-header {
+                height: 200px;
+            }
+        }
+
+        /* 加载动画 */
+        .game-card {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: cardAppear 0.6s forwards;
+        }
+
+        .game-card:nth-child(1) { animation-delay: 0.1s; }
+        .game-card:nth-child(2) { animation-delay: 0.2s; }
+        .game-card:nth-child(3) { animation-delay: 0.3s; }
+        .game-card:nth-child(4) { animation-delay: 0.4s; }
+        .game-card:nth-child(5) { animation-delay: 0.5s; }
+        .game-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes cardAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 搜索栏 */
+        .search-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 420px;
+            padding: 14px 24px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        /* ========== 添加游戏按钮 ========== */
+        .add-game-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 24px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent2), #e17055);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+            white-space: nowrap;
+            animation: pulse-border 2s infinite;
+            box-shadow: 0 4px 20px rgba(253, 121, 168, 0.25);
+        }
+
+        .add-game-btn:hover {
+            transform: scale(1.05) translateY(-1px);
+            box-shadow: 0 8px 30px rgba(253, 121, 168, 0.4);
+        }
+
+        .add-game-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ========== 漂流瓶按钮 ========== */
+        .bottle-btn {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            z-index: 500;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #00cec9, #0984e3);
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 206, 201, 0.35);
+            animation: bottleFloat 3s ease-in-out infinite;
+        }
+
+        .bottle-btn:hover {
+            transform: scale(1.15) rotate(-8deg);
+            box-shadow: 0 8px 30px rgba(0, 206, 201, 0.5);
+        }
+
+        @keyframes bottleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* ========== 漂流瓶消息数角标 ========== */
+        .bottle-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            background: var(--accent2);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+            border: 2px solid var(--bg-dark);
+        }
+
+        /* ========== 漂流瓶面板 ========== */
+        .bottle-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1800;
+            align-items: flex-start;
+            justify-content: flex-end;
+            backdrop-filter: blur(8px);
+        }
+
+        .bottle-overlay.active { display: flex; animation: fadeIn 0.25s; }
+
+        .bottle-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px 24px 0 0;
+            width: 400px;
+            max-width: 92vw;
+            max-height: 75vh;
+            margin-top: 130px;
+            margin-right: 16px;
+            animation: slideUpBottle 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes slideUpBottle {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bottle-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .bottle-header h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bottle-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bottle-close-btn:hover {
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+        }
+
+        .bottle-messages {
+            padding: 14px 20px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 120px;
+        }
+
+        .bottle-msg-item {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 10px;
+            animation: msgIn 0.3s ease-out;
+        }
+
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bottle-msg-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        .bottle-msg-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .bottle-msg-author {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .bottle-empty {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .bottle-empty .empty-icon { font-size: 36px; margin-bottom: 8px; }
+
+        .bottle-form {
+            padding: 14px 20px 18px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .bottle-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .bottle-input-author {
+            width: 90px;
+            padding: 10px 12px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+            flex-shrink: 0;
+        }
+
+        .bottle-input-author:focus { border-color: var(--accent); box-shadow: 0 0 15px rgba(0,206,201,0.15); }
+
+        .bottle-input-msg {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .bottle-input-msg:focus { border-color: var(--accent); box-shadow: 0 0 15px rgba(0,206,201,0.15); }
+
+        .bottle-send-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), #0984e3);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .bottle-send-btn:hover { transform: scale(1.08); box-shadow: 0 4px 15px rgba(0,206,201,0.35); }
+
+        /* ========== 语言切换按钮 ========== */
+        .lang-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            border: 1px solid rgba(108, 92, 231, 0.3);
+            background: rgba(108, 92, 231, 0.08);
+            color: var(--primary-light);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .lang-btn:hover {
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.15);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        /* ========== 管理员按钮 ========== */
+        .admin-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: 50px;
+            border: 1px solid rgba(253, 121, 168, 0.3);
+            background: rgba(253, 121, 168, 0.08);
+            color: var(--accent2);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .admin-btn:hover {
+            border-color: var(--accent2);
+            background: rgba(253, 121, 168, 0.15);
+            box-shadow: 0 0 20px rgba(253, 121, 168, 0.15);
+        }
+
+        /* ========== 登录/验证模态框通用样式 ========== */
+        .auth-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            align-items: flex-start;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+            padding-top: 15vh;
+        }
+
+        .auth-overlay.active { display: flex; animation: fadeIn 0.3s; }
+
+        /* 密码验证面板 */
+        .auth-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            width: 420px;
+            max-width: 90vw;
+            padding: 40px 36px;
+            text-align: center;
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .auth-panel .lock-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .auth-panel h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .auth-panel p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .password-input-wrap {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 2px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 8px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .password-input::placeholder {
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 14px;
+        }
+
+        .password-input:focus {
+            border-color: var(--accent2);
+            box-shadow: 0 0 20px rgba(253, 121, 168, 0.15);
+        }
+
+        .password-error {
+            color: #ff6b6b;
+            font-size: 13px;
+            min-height: 20px;
+            margin-bottom: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .password-error.show { opacity: 1; }
+
+        .auth-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-auth-primary {
+            flex: 1;
+            padding: 13px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent2), #e17055);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .btn-auth-primary:hover {
+            box-shadow: 0 0 30px rgba(253, 121, 168, 0.35);
+            transform: scale(1.02);
+        }
+
+        .btn-auth-cancel {
+            padding: 13px 24px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .btn-auth-cancel:hover {
+            border-color: var(--text-muted);
+            color: var(--text);
+        }
+
+        /* ========== 添加游戏表单模态框 ========== */
+        .addgame-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2100;
+            align-items: flex-start;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+            padding: 5vh 0;
+        }
+
+        .addgame-overlay.active { display: flex; animation: fadeIn 0.3s; }
+
+        .addgame-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            width: 720px;
+            max-width: 92vw;
+            max-height: 90vh;
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .addgame-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .addgame-header h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .addgame-header h3 .header-icon { font-size: 22px; }
+
+        .addgame-close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .addgame-close-btn:hover {
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+        }
+
+        .addgame-body { padding: 28px 32px; overflow-y: auto; flex: 1; }
+
+        .form-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary-light);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .form-grid-1col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-field.full-width { grid-column: 1 / -1; }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .form-label .required { color: #ff6b6b; }
+
+        .form-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.7;
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238888aa' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 16px var(--glow);
+        }
+
+        .form-tags-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .form-tags-row .form-input { flex: 1; }
+
+        .tag-add-btn {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 2px dashed var(--border);
+            background: transparent;
+            color: var(--primary-light);
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .tag-add-btn:hover {
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.1);
+        }
+
+        .tags-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .added-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            background: rgba(108, 92, 231, 0.15);
+            color: var(--primary-light);
+            border: 1px solid rgba(108, 92, 231, 0.25);
+        }
+
+        .added-tag .remove-tag {
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .added-tag .remove-tag:hover { opacity: 1; }
+
+        /* 特色条目动态添加 */
+        .features-dynamic {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .feature-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .feature-row input:first-child { width: 44px; text-align: center; }
+        .feature-row input:nth-child(2) { flex: 2; }
+        .feature-row input:nth-child(3) { flex: 3; }
+        .feature-row button {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 107, 107, 0.1);
+            color: #ff6b6b;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feature-row button:hover { background: rgba(255, 107, 107, 0.2); }
+
+        .add-feature-btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px dashed var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .add-feature-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary-light);
+            background: rgba(108, 92, 231, 0.05);
+        }
+
+        /* 控制方式动态列表 */
+        .controls-dynamic {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .control-row input:first-child { width: 140px; }
+        .control-row input:nth-child(2) { flex: 1; }
+        .control-row button {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 107, 107, 0.1);
+            color: #ff6b6b;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .control-row button:hover { background: rgba(255, 107, 107, 0.2); }
+
+        .add-control-btn {
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: 2px dashed var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .add-control-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary-light);
+            background: rgba(108, 92, 231, 0.05);
+        }
+
+        /* 表单底部按钮区 */
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-left .logout-link {
+            color: #ff6b6b;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .footer-left .logout-link:hover { opacity: 0.7; }
+
+        .footer-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-submit {
+            padding: 12px 32px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-submit:hover {
+            box-shadow: 0 0 30px var(--glow);
+            transform: scale(1.03);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 9999;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 380px;
+        }
+
+        .toast.show { transform: translateX(0); }
+        .toast-success { background: linear-gradient(135deg, #00cec9, #00b894); color: white; }
+        .toast-error { background: linear-gradient(135deg, #ff6b6b, #ee5a52); color: white; }
+        .toast-info { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; }
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .addgame-panel { width: 95vw; }
+            .auth-panel { padding: 28px 20px; }
+            .search-bar { flex-wrap: wrap; }
+            .add-game-btn { padding: 12px 18px; font-size: 14px; }
+            .bottle-panel { width: 94vw; margin-right: 3vw; max-height: 70vh; }
+            .bottle-btn { top: 70px; right: 16px; width: 44px; height: 44px; font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 动态背景 -->
+<div class="bg-animation">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+</div>
+
+<!-- 粒子效果 -->
+<div class="particles" id="particles"></div>
+
+<!-- 导航栏 -->
+<nav>
+    <div class="container">
+        <a href="#" class="logo">GAME HUB</a>
+        <ul class="nav-links">
+            <li class="lang-switch"><button class="lang-btn" onclick="switchLang()" id="langBtn" title="Switch Language">🌐 中文</button></li>
+            <li><a href="#games" data-i18n="nav_games">游戏</a></li>
+            <li><a href="#about" data-i18n="nav_about">关于</a></li>
+            <li><button class="admin-btn" onclick="openAuthPanel()" title="管理员：添加/管理游戏" data-i18n="nav_admin">🔐 管理员</button></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- 漂流瓶按钮 -->
+<button class="bottle-btn" onclick="toggleBottlePanel()" title="漂流瓶 · 留言板">🍾<span class="bottle-badge" id="bottleBadge" style="display:none;">0</span></button>
+
+<!-- 漂流瓶面板 -->
+<div class="bottle-overlay" id="bottleOverlay">
+    <div class="bottle-panel">
+        <div class="bottle-header">
+            <h3 data-i18n="bottle_title">🍾 漂流瓶</h3>
+            <button class="bottle-close-btn" onclick="closeBottlePanel()">✕</button>
+        </div>
+        <div class="bottle-messages" id="bottleMessages"></div>
+        <div class="bottle-form">
+            <div class="bottle-input-row">
+                <input type="text" class="bottle-input-author" id="bottleAuthorInput" placeholder="昵称（可留空）" data-i18n-placeholder="bottle_author_ph" maxlength="20">
+                <input type="text" class="bottle-input-msg" id="bottleMsgInput" placeholder="写下你的留言..." data-i18n-placeholder="bottle_msg_ph" maxlength="300"
+                       onkeydown="if(event.key==='Enter'){event.preventDefault(); sendBottleMessage();}">
+                <button class="bottle-send-btn" onclick="sendBottleMessage()">📨</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hero 区域 -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-badge" data-i18n="hero_badge">⚡ 精选网页游戏</div>
+        <h1>
+            <span class="gradient-text" data-i18n="hero_title">游戏合集</span>
+        </h1>
+        <p data-i18n="hero_desc">精选最热门的网页游戏，无需下载，点击即玩。沉浸式3D体验，尽在浏览器中。</p>
+        <div class="hero-bottle" id="heroBottle" onclick="showRandomBottleMessage()">
+            <div class="bottle-icon">🍾</div>
+            <div class="bottle-label" data-i18n="hero_bottle_label">漂流瓶 · 点击拾取</div>
+            <div class="bottle-preview" id="bottlePreview">
+                <div class="preview-text" id="bottlePreviewText" data-i18n="hero_bottle_empty">还没有留言，快来写下第一条吧～</div>
+                <div class="preview-author" id="bottlePreviewAuthor"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 游戏区域 -->
+<section id="games">
+    <div class="container">
+        <!-- 搜索栏 -->
+        <div class="search-bar">
+            <input type="text" class="search-input" placeholder="🔍 搜索游戏..." data-i18n-placeholder="search_placeholder" id="searchInput" oninput="filterGames()">
+            <button class="add-game-btn" onclick="openAuthPanel()" title="添加新游戏" data-i18n="add_game_btn">➕ 添加游戏</button>
+        </div>
+
+        <!-- 筛选栏 -->
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="setFilter('all', this)" data-i18n="filter_all">全部</button>
+            <button class="filter-btn" onclick="setFilter('fps', this)" data-i18n="filter_fps">🔫 FPS 射击</button>
+            <button class="filter-btn" onclick="setFilter('racing', this)" data-i18n="filter_racing">🏎️ 赛车竞速</button>
+            <button class="filter-btn" onclick="setFilter('multiplayer', this)" data-i18n="filter_multiplayer">👥 多人游戏</button>
+        </div>
+
+        <!-- 游戏卡片网格 -->
+        <div class="games-grid" id="gamesGrid">
+
+            <!-- Forward Assault Remix -->
+            <div class="game-card" data-category="fps multiplayer" data-name="Forward Assault Remix">
+                <div class="card-image">
+                    <img class="game-thumbnail" src="https://images.crazygames.com/games/forward-assault-remix/forward-assault-remux-3d-cover.webp" alt="Forward Assault Remix" onerror="this.style.background='linear-gradient(135deg, #6c5ce7, #00cec9)'; this.style.height='100%'">
+                    <div class="overlay"></div>
+                    <button class="play-btn" onclick="openModal('forward-assault')">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <div class="rating-badge rating-high">⭐ 8.9</div>
+                    <div class="genre-badge">FPS 射击</div>
+                </div>
+                <div class="card-content">
+                    <h3>Forward Assault Remix</h3>
+                    <div class="developer">开发商：Blayze Games</div>
+                    <div class="description">令人振奋的第一人称射击游戏，拥有出色的3D图形、竞技性多人玩法和完整的氏族系统。在战术地图上展开激烈的在线对战！</div>
+                    <div class="card-tags">
+                        <span>FPS</span>
+                        <span>多人</span>
+                        <span>3D</span>
+                        <span>军事</span>
+                    </div>
+                    <div class="card-footer">
+                        <div class="platform-info">
+                            <span class="platform-icon" title="浏览器">🌐</span>
+                            <span class="platform-icon" title="桌面端">🖥️</span>
+                        </div>
+                        <a href="https://www.crazygames.com/game/forward-assault" target="_blank" class="play-link">
+                            立即游玩 →
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rally Point 4 -->
+            <div class="game-card" data-category="racing" data-name="Rally Point 4">
+                <div class="card-image">
+                    <img class="game-thumbnail" src="https://images.crazygames.com/games/rally-point-4/cover-1630428379491.webp" alt="Rally Point 4" onerror="this.style.background='linear-gradient(135deg, #fd79a8, #fdcb6e)'; this.style.height='100%'">
+                    <div class="overlay"></div>
+                    <button class="play-btn" onclick="openModal('rally-point-4')">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <div class="rating-badge rating-high">⭐ 9.5</div>
+                    <div class="genre-badge">🏎️ 赛车竞速</div>
+                </div>
+                <div class="card-content">
+                    <h3>Rally Point 4</h3>
+                    <div class="developer">开发商：XformGames</div>
+                    <div class="description">越野计时赛汽车竞速游戏，拥有无限氮气加速！在崎岖的赛道上尽情驰骋，体验极致漂移的快感。</div>
+                    <div class="card-tags">
+                        <span>赛车</span>
+                        <span>漂移</span>
+                        <span>3D</span>
+                        <span>氮气加速</span>
+                    </div>
+                    <div class="card-footer">
+                        <div class="platform-info">
+                            <span class="platform-icon" title="浏览器">🌐</span>
+                            <span class="platform-icon" title="桌面端">🖥️</span>
+                        </div>
+                        <a href="https://www.crazygames.com/game/rally-point-4" target="_blank" class="play-link">
+                            立即游玩 →
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assault Bots (Bot Machines) -->
+            <div class="game-card" data-category="fps multiplayer" data-name="Assault Bots">
+                <div class="card-image">
+                    <img class="game-thumbnail" src="https://images.crazygames.com/games/bot-machines/cover-1603422778719.webp" alt="Assault Bots" onerror="this.style.background='linear-gradient(135deg, #e17055, #6c5ce7)'; this.style.height='100%'">
+                    <div class="overlay"></div>
+                    <button class="play-btn" onclick="openModal('bot-machines')">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <div class="rating-badge rating-high">⭐ 9.1</div>
+                    <div class="genre-badge">🤖 机甲战斗</div>
+                </div>
+                <div class="card-content">
+                    <h3>Assault Bots</h3>
+                    <div class="developer">开发商：Blayze Games</div>
+                    <div class="description">实时多人载具战斗游戏！自定义你的战车武器与装备，在团队死斗和夺旗模式中与敌人激烈对抗。</div>
+                    <div class="card-tags">
+                        <span>射击</span>
+                        <span>多人</span>
+                        <span>机器人</span>
+                        <span>3D</span>
+                    </div>
+                    <div class="card-footer">
+                        <div class="platform-info">
+                            <span class="platform-icon" title="浏览器">🌐</span>
+                            <span class="platform-icon" title="桌面端">🖥️</span>
+                            <span class="platform-icon" title="手机端">📱</span>
+                        </div>
+                        <a href="https://www.crazygames.com/game/bot-machines" target="_blank" class="play-link">
+                            立即游玩 →
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- 页脚 -->
+<footer id="about">
+    <div class="container">
+        <div class="footer-links">
+            <a href="https://www.crazygames.com" target="_blank">CrazyGames</a>
+            <a href="https://poki.com" target="_blank">Poki</a>
+            <a href="#games" data-i18n="footer_game_list">游戏列表</a>
+            <a href="#" data-i18n="footer_about">关于我们</a>
+        </div>
+        <p data-i18n="footer_desc">🎮 Game Hub — 精选网页游戏合集 | 点击即玩，无需下载 | 支持所有平台</p>
+    </div>
+</footer>
+
+<!-- 游戏详情模态框 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal" id="gameModal">
+        <div class="modal-header">
+            <img id="modalImage" src="" alt="">
+            <div class="modal-overlay-gradient"></div>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <h2 id="modalTitle"></h2>
+            <div class="modal-meta" id="modalMeta"></div>
+            <div class="modal-desc" id="modalDesc"></div>
+
+            <div class="modal-section">
+                <h4 data-i18n="modal_features">✨ 游戏特色</h4>
+                <div class="features-list" id="modalFeatures"></div>
+            </div>
+
+            <div class="modal-section">
+                <h4 data-i18n="modal_controls">🎮 操作指南</h4>
+                <div class="controls-grid" id="modalControls"></div>
+            </div>
+
+            <a id="modalPlayLink" href="#" target="_blank" class="modal-play-btn" data-i18n="modal_play">
+                ▶ 立即游玩
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 管理员密码验证面板 ========== -->
+<div class="auth-overlay" id="authOverlay" onclick="if(event.target===this)closeAuthPanel()">
+    <div class="auth-panel">
+        <div class="lock-icon">🔐</div>
+        <h3 data-i18n="auth_title">管理员验证</h3>
+        <p data-i18n="auth_desc">请输入管理密码以进入后台添加游戏</p>
+        <input type="password" class="password-input" id="adminPasswordInput"
+               placeholder="输入密码" data-i18n-placeholder="auth_password_ph" onkeydown="if(event.key==='Enter')checkPassword()"
+               autocomplete="off">
+        <div class="password-error" id="passwordError" data-i18n="auth_error">❌ 密码错误，请重试</div>
+        <div class="auth-btn-group">
+            <button class="btn-auth-cancel" onclick="closeAuthPanel()" data-i18n="auth_cancel">取消</button>
+            <button class="btn-auth-primary" onclick="checkPassword()" data-i18n="auth_confirm">✓ 确认登录</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 添加游戏表单面板 ========== -->
+<div class="addgame-overlay" id="addgameOverlay">
+    <div class="addgame-panel">
+        <div class="addgame-header">
+            <h3><span class="header-icon">🕹️</span> <span data-i18n="addgame_title">添加新游戏</span></h3>
+            <button class="addgame-close-btn" onclick="closeAddGamePanel()">✕</button>
+        </div>
+
+        <div class="addgame-body">
+            <!-- 基本信息 -->
+            <div class="form-section-title" data-i18n="form_basic">📋 基本信息</div>
+            <div class="form-grid">
+                <div class="form-field full-width">
+                    <label class="form-label"><span data-i18n="form_url_label">游戏链接</span> <span class="required">*</span></label>
+                    <input type="url" class="form-input" id="fUrl" placeholder="https://任意游戏网站链接..."
+                           data-i18n-placeholder="form_url_ph"
+                           onblur="autoFillFromUrl(this.value)">
+                    <div class="form-hint" data-i18n="form_url_hint">粘贴任意网页游戏链接，支持 CrazyGames / Poki / itch.io / Kongregate 等所有平台，也可以是自建游戏地址</div>
+                </div>
+                <div class="form-field">
+                    <label class="form-label"><span data-i18n="form_name_label">游戏名称</span> <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="fName" placeholder="例如：Forward Assault Remix">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" data-i18n="form_dev_label">开发商</label>
+                    <input type="text" class="form-input" id="fDev" placeholder="例如：Blayze Games" data-i18n-placeholder="form_dev_ph">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" data-i18n="form_rating_label">评分 (0-10)</label>
+                    <input type="number" class="form-input" id="fRating" placeholder="8.9" step="0.1" min="0" max="10">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" data-i18n="form_votes_label">票数</label>
+                    <input type="text" class="form-input" id="fVotes" placeholder="30,563">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" data-i18n="form_release_label">发布日期</label>
+                    <input type="text" class="form-input" id="fRelease" placeholder="2024年6月" data-i18n-placeholder="form_release_ph">
+                </div>
+                <div class="form-field full-width">
+                    <label class="form-label"><span data-i18n="form_desc_label">游戏简介</span> <span class="required">*</span></label>
+                    <textarea class="form-textarea" id="fDesc" placeholder="简单描述这款游戏的特点..." data-i18n-placeholder="form_desc_ph"></textarea>
+                </div>
+                <div class="form-field full-width">
+                    <label class="form-label">封面图片URL</label>
+                    <input type="text" class="form-input" id="fImage" placeholder="留空则使用自动提取或默认渐变色">
+                </div>
+                <div class="form-field full-width">
+                    <label class="form-label" data-i18n="form_tags_label">类型标签</label>
+                    <div class="form-tags-row">
+                        <input type="text" class="form-input" id="fTagInput" placeholder="输入标签，如：射击、多人、3D（留空默认为未分类）"
+                               data-i18n-placeholder="form_tags_ph"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault(); addFormTag();}">
+                        <button class="tag-add-btn" onclick="addFormTag()" data-i18n="form_tag_add">+ 添加</button>
+                    </div>
+                    <div class="tags-display" id="formTagsDisplay"></div>
+                </div>
+            </div>
+
+            <!-- 分类与平台 -->
+            <div class="form-section-title" data-i18n="form_category_section">🏷️ 分类 & 平台</div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label class="form-label" data-i18n="form_category_label">游戏分类</label>
+                    <select class="form-select" id="fCategory">
+                        <option value="" data-i18n="form_category_ph">-- 选择分类 --</option>
+                        <option value="fps multiplayer">🔫 FPS 射击</option>
+                        <option value="racing">🏎️ 赛车竞速</option>
+                        <option value="multiplayer">👥 多人游戏</option>
+                        <option value="fps multiplayer">🤖 机甲战斗</option>
+                        <option value="puzzle">🧩 益智解谜</option>
+                        <option value="action">⚔️ 动作冒险</option>
+                        <option value="sports">⚽ 体育竞技</option>
+                        <option value="simulation">🏗️ 模拟经营</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" data-i18n="form_genre_label">分类徽章文字</label>
+                    <input type="text" class="form-input" id="fGenreBadge" placeholder="例如：FPS 射击 / 🏎️ 赛车竞速" data-i18n-placeholder="form_genre_ph">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" data-i18n="form_platform_label">支持平台（多选）</label>
+                    <div style="display:flex;gap:12px;margin-top:4px;flex-wrap:wrap;">
+                        <label style="font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+                            <input type="checkbox" id="pfBrowser" checked disabled style="accent-color:var(--primary)"> <span data-i18n="form_platform_browser">浏览器</span>
+                        </label>
+                        <label style="font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+                            <input type="checkbox" id="pfDesktop" checked style="accent-color:var(--primary)"> <span data-i18n="form_platform_desktop">桌面端</span>
+                        </label>
+                        <label style="font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+                            <input type="checkbox" id="pfMobile" style="accent-color:var(--primary)"> <span data-i18n="form_platform_mobile">手机端</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" data-i18n="form_fallback_label">封面渐变备选色</label>
+                    <input type="text" class="form-input" id="fFallbackColor"
+                           placeholder="#6c5ce7, #00cec9 （封面加载失败时的背景）">
+                </div>
+            </div>
+
+            <!-- 游戏特色 -->
+            <div class="form-section-title" data-i18n="form_features">✨ 游戏特色</div>
+            <div class="form-grid-1col">
+                <div class="features-dynamic" id="featuresDynamic"></div>
+                <button class="add-feature-btn" onclick="addFeatureRow()" data-i18n="form_add_feature">+ 添加特色条目</button>
+            </div>
+
+            <!-- 操作指南 -->
+            <div class="form-section-title" data-i18n="form_controls">🎮 操作指南</div>
+            <div class="form-grid-1col">
+                <div class="controls-dynamic" id="controlsDynamic"></div>
+                <button class="add-control-btn" onclick="addControlRow()" data-i18n="form_add_control">+ 添加操作按键</button>
+            </div>
+
+            <!-- 底部按钮区 -->
+            <div class="form-footer">
+                <div class="footer-left">
+                    <a class="logout-link" onclick="logoutAdmin()" data-i18n="form_logout">→ 退出登录并锁定</a>
+                </div>
+                <div class="footer-right">
+                    <button class="btn-auth-cancel" onclick="closeAddGamePanel()" data-i18n="form_cancel">取消</button>
+                    <button class="btn-submit" id="submitGameBtn" onclick="submitNewGame()" data-i18n="form_submit">🎮 发布游戏</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast 通知 -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== 常量 ==========
+const ADMIN_PASSWORD = '050609';
+const STORAGE_KEY = 'gamehub_games';
+
+// ========== 状态 ==========
+let isAdminLoggedIn = false;
+let formTags = [];
+let featureCount = 0;
+let controlCount = 0;
+
+// ========== 初始化：从 localStorage 加载自定义游戏 ==========
+function loadCustomGames() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+        try {
+            const customGames = JSON.parse(saved);
+            for (const [id, data] of Object.entries(customGames)) {
+                gameData[id] = data;
+                renderGameCard(id, data, data._cardOpts);
+            }
+            updateGameCount();
+        } catch (e) { console.error('加载自定义游戏失败', e); }
+    }
+}
+
+// ========== 游戏数据（内置） ==========
+const gameData = {
+    'forward-assault': {
+        title: 'Forward Assault Remix',
+        image: 'https://images.crazygames.com/games/forward-assault-remix/forward-assault-remux-3d-cover.webp',
+        rating: '8.9',
+        votes: '30,563',
+        developer: 'Blayze Games',
+        release: '2019年12月',
+        description: 'Forward Assault Remix 是一款令人振奋的第一人称射击游戏（FPS），由 Bullet Force 的开发商 Blayze Games 打造。拥有出色的 3D 图形、竞技性玩法和完整的氏族（公会）系统。在多种战术地图上展开激烈的在线对战，体验纯粹的竞技 FPS 乐趣！',
+        features: [
+            { icon: '⚔️', title: '即时在线战斗', desc: '活跃社区，多个游戏房间可快速加入' },
+            { icon: '🔫', title: '丰富武器系统', desc: '格洛克、狙击步枪、火箭筒、霰弹枪等' },
+            { icon: '⚙️', title: '自定义房间', desc: '可自定义游戏模式、地图、回合时间' },
+            { icon: '👥', title: '氏族系统', desc: '创建或加入氏族，参与竞技对战' },
+            { icon: '📊', title: '战绩统计', desc: '详细的击杀、死亡、胜利数据' },
+            { icon: '🎯', title: '练习模式', desc: '离线练习提升射击技巧' },
+        ],
+        controls: [
+            { key: 'WASD', action: '移动' },
+            { key: '鼠标左键', action: '射击' },
+            { key: '鼠标滚轮', action: '切换武器' },
+            { key: 'Space', action: '跳跃' },
+            { key: 'Shift', action: '下蹲' },
+            { key: 'R', action: '换弹' },
+            { key: 'G', action: '投掷手雷' },
+            { key: 'B', action: '购买菜单' },
+            { key: 'Tab', action: '战绩统计' },
+            { key: 'P', action: '暂停' },
+        ],
+        link: 'https://www.crazygames.com/game/forward-assault'
+    },
+    'rally-point-4': {
+        title: 'Rally Point 4',
+        image: 'https://images.crazygames.com/games/rally-point-4/cover-1630428379491.webp',
+        rating: '9.5',
+        votes: '432',
+        developer: 'XformGames',
+        release: '2021年8月',
+        description: 'Rally Point 4 是一款越野计时赛汽车竞速游戏，拥有无限氮气加速功能！在崎岖的越野赛道上尽情驰骋，利用漂移技巧过弯，在直道上释放氮气加速，刷新你的最佳圈速！',
+        features: [
+            { icon: '🏎️', title: '无限氮气加速', desc: '没有限制，尽情释放速度' },
+            { icon: '🏔️', title: '越野赛道', desc: '多种崎岖地形等你征服' },
+            { icon: '🔄', title: '漂移系统', desc: '精确的漂移操控体验' },
+            { icon: '⏱️', title: '计时挑战', desc: '挑战最佳圈速记录' },
+            { icon: '🎨', title: '3D 高清画面', desc: '精美的3D渲染效果' },
+            { icon: '🎮', title: '简单上手', desc: '直觉式操控，容易上手' },
+        ],
+        controls: [
+            { key: '↑↓←→', action: '转向控制' },
+            { key: 'WASD', action: '转向控制' },
+            { key: 'Shift', action: '漂移' },
+            { key: 'X', action: '漂移' },
+            { key: '鼠标右键', action: '漂移' },
+            { key: 'Space', action: '氮气加速' },
+            { key: 'Z', action: '氮气加速' },
+            { key: '鼠标左键', action: '氮气加速' },
+        ],
+        link: 'https://www.crazygames.com/game/rally-point-4'
+    },
+    'bot-machines': {
+        title: 'Assault Bots (Bot Machines)',
+        image: 'https://images.crazygames.com/games/bot-machines/cover-1603422778719.webp',
+        rating: '9.1',
+        votes: '14,156',
+        developer: 'Blayze Games',
+        release: '2020年6月',
+        description: 'Assault Bots（原名 Bot Machines）是一款优秀的实时多人载具战斗游戏。自定义你的战车武器与装备，在团队死斗和夺旗模式中与敌人激烈对抗。选择机枪、RPG、榴弹发射器等多种武器，搭配不同配件，打造属于你的战争机器！',
+        features: [
+            { icon: '🔫', title: '武器自定义', desc: '机枪、RPG、榴弹发射器等' },
+            { icon: '🚗', title: '载具定制', desc: '自定义车身、移动方式和配件' },
+            { icon: '⚔️', title: '团队死斗', desc: '与队友合作消灭敌方' },
+            { icon: '🚩', title: '夺旗模式', desc: '占领并护送旗帜到目标点' },
+            { icon: '🛡️', title: '配件系统', desc: '生命恢复、加速等战斗配件' },
+            { icon: '🌐', title: '跨平台', desc: '浏览器与手机端均可游玩' },
+        ],
+        controls: [
+            { key: 'WASD', action: '移动' },
+            { key: '鼠标左键', action: '瞄准射击' },
+            { key: '鼠标右键', action: '缩放' },
+            { key: '1/2', action: '切换武器' },
+            { key: 'Space', action: '手刹' },
+            { key: 'Shift', action: '加速（涡轮）' },
+            { key: 'E', action: '跳跃' },
+            { key: 'R', action: '换弹' },
+            { key: 'Tab', action: '计分板' },
+            { key: 'Esc', action: '暂停' },
+        ],
+        link: 'https://www.crazygames.com/game/bot-machines'
+    }
+};
+
+// 粒子效果
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.setProperty('--duration', (3 + Math.random() * 5) + 's');
+        particle.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(particle);
+    }
+}
+
+// 筛选功能
+let currentFilter = 'all';
+
+function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterGames();
+}
+
+function filterGames() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const cards = document.querySelectorAll('.game-card');
+
+    cards.forEach(card => {
+        const categories = card.dataset.category;
+        const name = card.dataset.name.toLowerCase();
+        const matchesFilter = currentFilter === 'all' || categories.includes(currentFilter);
+        const matchesSearch = name.includes(searchTerm);
+
+        if (matchesFilter && matchesSearch) {
+            card.style.display = '';
+            card.style.animation = 'cardAppear 0.4s forwards';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// 模态框功能
+function openModal(gameId) {
+    const data = gameData[gameId];
+    if (!data) return;
+
+    document.getElementById('modalImage').src = data.image;
+    document.getElementById('modalTitle').textContent = data.title;
+    document.getElementById('modalDesc').textContent = data.description;
+    document.getElementById('modalPlayLink').href = data.link;
+
+    // 元信息
+    document.getElementById('modalMeta').innerHTML = `
+        <div class="meta-item"><span class="star">⭐</span> ${data.rating} (${data.votes} 票)</div>
+        <div class="meta-item">🏢 ${data.developer}</div>
+        <div class="meta-item">📅 ${data.release}</div>
+        <div class="meta-item">🌐 浏览器游玩</div>
+    `;
+
+    // 特色
+    document.getElementById('modalFeatures').innerHTML = data.features.map(f => `
+        <div class="feature-item">
+            <span class="feature-icon">${f.icon}</span>
+            <div class="feature-text">
+                <strong>${f.title}</strong>
+                ${f.desc}
+            </div>
+        </div>
+    `).join('');
+
+    // 控制方式
+    document.getElementById('modalControls').innerHTML = data.controls.map(c => `
+        <div class="control-item">
+            <kbd>${c.key}</kbd>
+            <span>${c.action}</span>
+        </div>
+    `).join('');
+
+    document.getElementById('modalOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal(event) {
+    if (event && event.target !== document.getElementById('modalOverlay') && event.type === 'click') return;
+    document.getElementById('modalOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// ESC 关闭模态框
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeModal();
+    }
+});
+
+// ========== 管理员密码验证 ==========
+function openAuthPanel() {
+    document.getElementById('adminPasswordInput').value = '';
+    document.getElementById('passwordError').classList.remove('show');
+    document.getElementById('authOverlay').classList.add('active');
+    setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+}
+
+function closeAuthPanel() {
+    document.getElementById('authOverlay').classList.remove('active');
+}
+
+function checkPassword() {
+    const input = document.getElementById('adminPasswordInput').value;
+    if (input === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        closeAuthPanel();
+        resetAddGameForm();
+        openAddGamePanel();
+        showToast('✅ 验证成功，欢迎管理员', 'success');
+    } else {
+        const err = document.getElementById('passwordError');
+        err.classList.add('show');
+        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('adminPasswordInput').style.borderColor = '#ff6b6b';
+        document.getElementById('adminPasswordInput').style.animation = 'shake 0.4s';
+        setTimeout(() => { document.getElementById('adminPasswordInput').style.animation = ''; }, 400);
+    }
+}
+
+// ========== 添加游戏面板 ==========
+function openAddGamePanel() {
+    document.getElementById('addgameOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeAddGamePanel() {
+    document.getElementById('addgameOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function logoutAdmin() {
+    isAdminLoggedIn = false;
+    closeAddGamePanel();
+    showToast('🔒 已退出登录，后台已锁定', 'info');
+}
+
+// ========== URL 自动提取（支持多平台） ==========
+function autoFillFromUrl(url) {
+    if (!url) return;
+
+    try {
+        const u = new URL(url);
+        const host = u.hostname.replace('www.', '');
+
+        // ---- CrazyGames ----
+        if (host.includes('crazygames.com')) {
+            const match = url.match(/crazygames\.com\/game\/([^/?#&]+)/);
+            if (match) {
+                let name = match[1].replace(/-/g, ' ');
+                name = name.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+                document.getElementById('fName').value = name;
+            }
+        }
+        // ---- Poki ----
+        else if (host.includes('poki.com')) {
+            const match = url.match(/poki\.com\/[^/]+\/([^/?#&]+)/);
+            if (match) {
+                let name = match[1].replace(/-/g, ' ');
+                name = name.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+                document.getElementById('fName').value = name;
+            }
+        }
+        // ---- itch.io ----
+        else if (host.includes('itch.io')) {
+            // 格式: username.itch.io/game-name 或 itch.io/games/xxx
+            const subMatch = url.match(/([a-zA-Z0-9-]+)\.itch\.io\/([a-zA-Z0-9-]+)/);
+            if (subMatch) {
+                let name = subMatch[2].replace(/-/g, ' ');
+                name = name.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+                document.getElementById('fName').value = name;
+            }
+        }
+        // ---- Kongregate ----
+        else if (host.includes('kongregate.com')) {
+            const match = url.match(/kongregate\.com\/games\/[^/]+\/([^/?#&]+)/);
+            if (match) {
+                let name = match[1].replace(/-/g, ' ');
+                name = name.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+                document.getElementById('fName').value = name;
+            }
+        }
+        // ---- Y8 ----
+        else if (host.includes('y8.com')) {
+            const match = url.match(/y8\.com\/games\/([^/?#&]+)/);
+            if (match) {
+                let name = match[1].replace(/_/g, ' ').replace(/-/g, ' ');
+                name = name.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+                document.getElementById('fName').value = name;
+            }
+        }
+        // ---- 通用：从路径最后一段提取名称 ----
+        else {
+            const pathParts = u.pathname.replace(/^\/+|\/+$/g, '').split('/');
+            const lastPart = pathParts[pathParts.length - 1];
+            if (lastPart && lastPart.length > 1 && !lastPart.includes('.')) {
+                let name = decodeURIComponent(lastPart).replace(/[-_]/g, ' ');
+                name = name.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+                if (name.length < 60) {
+                    document.getElementById('fName').value = name;
+                }
+            }
+        }
+
+        showToast('ℹ️ 已自动提取游戏名称，请检查并补充其他信息', 'info');
+    } catch(e) {
+        // URL 格式不合法，静默忽略
+    }
+}
+
+// ========== 表单标签管理 ==========
+function addFormTag() {
+    const input = document.getElementById('fTagInput');
+    const tag = input.value.trim();
+    if (tag && !formTags.includes(tag)) {
+        formTags.push(tag);
+        renderFormTags();
+    }
+    input.value = '';
+}
+
+function removeFormTag(tag) {
+    formTags = formTags.filter(t => t !== tag);
+    renderFormTags();
+}
+
+function renderFormTags() {
+    const container = document.getElementById('formTagsDisplay');
+    container.innerHTML = formTags.map(t =>
+        `<span class="added-tag">${t} <span class="remove-tag" onclick="removeFormTag('${t}')">×</span></span>`
+    ).join('');
+}
+
+// ========== 特色条目动态添加 ==========
+function addFeatureRow(featureIcon, featureTitle, featureDesc) {
+    featureCount++;
+    const container = document.getElementById('featuresDynamic');
+    const row = document.createElement('div');
+    row.className = 'feature-row';
+    row.id = `feat-${featureCount}`;
+    row.innerHTML = `
+        <input type="text" class="form-input" placeholder="🔫" value="${featureIcon||''}" title="Emoji图标">
+        <input type="text" class="form-input" placeholder="特色名称" value="${featureTitle||''}">
+        <input type="text" class="form-input" placeholder="简短描述" value="${featureDesc||''}">
+        <button onclick="document.getElementById('feat-${featureCount}').remove()" title="删除">×</button>
+    `;
+    container.appendChild(row);
+}
+
+// ========== 操作按键动态添加 ==========
+function addControlRow(key, action) {
+    controlCount++;
+    const container = document.getElementById('controlsDynamic');
+    const row = document.createElement('div');
+    row.className = 'control-row';
+    row.id = `ctrl-${controlCount}`;
+    row.innerHTML = `
+        <input type="text" class="form-input" placeholder="WASD" value="${key||''}" title="按键">
+        <input type="text" class="form-input" placeholder="功能说明" value="${action||''}">
+        <button onclick="document.getElementById('ctrl-${controlCount}').remove()" title="删除">×</button>
+    `;
+    container.appendChild(row);
+}
+
+// ========== 重置表单 ==========
+function resetAddGameForm() {
+    // 清空所有输入框
+    ['fUrl','fName','fDev','fRating','fVotes','fRelease','fDesc','fImage','fCategory',
+     'fGenreBadge','fFallbackColor'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    document.getElementById('pfDesktop').checked = true;
+    document.getElementById('pfMobile').checked = false;
+
+    // 重置标签
+    formTags = [];
+    renderFormTags();
+
+    // 重置特色和控制列表
+    document.getElementById('featuresDynamic').innerHTML = '';
+    document.getElementById('controlsDynamic').innerHTML = '';
+    featureCount = 0;
+    controlCount = 0;
+
+    // 预填充默认条目
+    addFeatureRow('', '', '');
+    addFeatureRow('', '', '');
+    addControlRow('', '');
+    addControlRow('', '');
+}
+
+// ========== 提交新游戏 ==========
+function submitNewGame() {
+    // 必填校验
+    const name = document.getElementById('fName').value.trim();
+    const desc = document.getElementById('fDesc').value.trim();
+    const category = document.getElementById('fCategory').value;
+    const genreBadge = document.getElementById('fGenreBadge').value.trim();
+
+    if (!name) { showToast('❌ ' + t('form_name_label') + '不能为空', 'error'); return; }
+    if (!desc) { showToast('❌ ' + t('form_desc_label') + '不能为空', 'error'); return; }
+
+    // 标签和分类：留空则默认"未分类"
+    const resolvedTags = formTags.length > 0 ? formTags : [t('default_uncategorized')];
+    const resolvedCategory = category || t('default_uncategorized');
+    const resolvedGenreBadge = genreBadge || (formTags.length > 0 ? formTags[0] : t('default_uncategorized'));
+
+    // 收集特色条目
+    const features = [];
+    document.querySelectorAll('.features-dynamic .feature-row').forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        if (inputs[1] && inputs[1].value.trim()) {
+            features.push({
+                icon: inputs[0].value.trim() || '⭐',
+                title: inputs[1].value.trim(),
+                desc: inputs[2].value.trim()
+            });
+        }
+    });
+
+    // 收集控制按键
+    const controls = [];
+    document.querySelectorAll('.controls-dynamic .control-row').forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        if (inputs[0] && inputs[0].value.trim()) {
+            controls.push({
+                key: inputs[0].value.trim(),
+                action: inputs[1].value.trim()
+            });
+        }
+    });
+
+    // 收集平台信息
+    let platformIcons = '<span class="platform-icon" title="浏览器">🌐</span>';
+    if (document.getElementById('pfDesktop').checked)
+        platformIcons += '<span class="platform-icon" title="桌面端">🖥️</span>';
+    if (document.getElementById('pfMobile').checked)
+        platformIcons += '<span class="platform-icon" title="手机端">📱</span>';
+
+    // 封面颜色
+    const fbColors = (document.getElementById('fFallbackColor').value.trim() || '#6c5ce7, #00cec9');
+
+    // 游戏链接（必须填写）
+    const gameUrl = document.getElementById('fUrl').value.trim();
+    if (!gameUrl) { showToast('❌ 请填写游戏链接', 'error'); return; }
+
+    // 封面图片（用户未填则用占位图）
+    const fbColor = (document.getElementById('fFallbackColor').value.trim() || '#6c5ce7, #00cec9').split(',')[0].trim().replace('#','');
+    const image = document.getElementById('fImage').value.trim()
+                  || `https://placehold.co/800x450/${fbColor}/12122a?text=${encodeURIComponent(name)}&font=orbitron`;
+
+    // 生成唯一ID
+    const gameId = 'custom-' + Date.now();
+
+    // 构建游戏数据对象
+    const newGame = {
+        title: name,
+        image: image,
+        rating: document.getElementById('fRating').value || '8.0',
+        votes: document.getElementById('fVotes').value || '--',
+        developer: document.getElementById('fDev').value.trim() || t('default_unknown_dev'),
+        release: document.getElementById('fRelease').value.trim() || t('default_unknown'),
+        description: desc,
+        features: features,
+        controls: controls,
+        link: gameUrl,
+        // 额外存储用于卡片渲染的选项
+        _cardOpts: {
+            tags: [...resolvedTags],
+            category: resolvedCategory,
+            genreBadge: resolvedGenreBadge,
+            platformIcons: platformIcons,
+            fallbackColor: fbColors,
+            link: gameUrl
+        }
+    };
+
+    // 保存到 gameData 和 localStorage
+    gameData[gameId] = newGame;
+
+    // 保存自定义游戏到 localStorage
+    const saved = localStorage.getItem(STORAGE_KEY);
+    let customGames = saved ? JSON.parse(saved) : {};
+    customGames[gameId] = newGame;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customGames));
+
+    // 渲染卡片
+    renderGameCard(gameId, newGame, newGame._cardOpts);
+
+    updateGameCount();
+    closeAddGamePanel();
+    showToast(`🎮 「${name}」已成功发布！`, 'success');
+}
+
+// ========== 动态渲染游戏卡片 ==========
+function renderGameCard(id, data, opts) {
+    opts = opts || {};
+    const grid = document.getElementById('gamesGrid');
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.dataset.category = opts.category || data.category || '';
+    card.dataset.name = data.title;
+    card.style.animationDelay = '0s';
+    card.innerHTML = `
+        <div class="card-image">
+            <img class="game-thumbnail" src="${data.image}" alt="${data.title}"
+                 onerror="this.style.background='linear-gradient(135deg, ${opts.fallbackColor||'#6c5ce7,#00cec9'}'; this.style.height='100%'">
+            <div class="overlay"></div>
+            <button class="play-btn" onclick="openModal('${id}')">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <div class="rating-badge rating-high">⭐ ${data.rating}</div>
+            <div class="genre-badge">${opts.genreBadge || ''}</div>
+        </div>
+        <div class="card-content">
+            <h3>${data.title}</h3>
+            <div class="developer">${t('developer_prefix')}${data.developer}</div>
+            <div class="description">${data.description}</div>
+            <div class="card-tags">
+                ${(opts.tags || []).map(t => `<span>${t}</span>`).join('')}
+            </div>
+            <div class="card-footer">
+                <div class="platform-info">
+                    ${opts.platformIcons || '<span class="platform-icon" title="浏览器">🌐</span><span class="platform-icon" title="桌面端">🖥️</span>'}
+                </div>
+                <a href="${opts.link || data.link}" target="_blank" class="play-link">
+                    ${t('play_now')}
+                </a>
+            </div>
+        </div>
+    `;
+    grid.appendChild(card);
+}
+
+// 更新计数
+function updateGameCount() {
+    const el = document.getElementById('gameCount');
+    if (el) {
+        const count = document.querySelectorAll('.game-card').length;
+        el.textContent = count;
+    }
+}
+
+// ========== 国际化 i18n ==========
+let currentLang = localStorage.getItem('gamehub_lang') || 'zh';
+
+const i18n = {
+    // 导航
+    nav_games: { zh: '游戏', en: 'Games' },
+    nav_about: { zh: '关于', en: 'About' },
+    nav_admin: { zh: '🔐 管理员', en: '🔐 Admin' },
+    // Hero
+    hero_badge: { zh: '⚡ 精选网页游戏', en: '⚡ Featured Web Games' },
+    hero_title: { zh: '游戏合集', en: 'Game Hub' },
+    hero_desc: { zh: '精选最热门的网页游戏，无需下载，点击即玩。沉浸式3D体验，尽在浏览器中。', en: 'The hottest web games, no download needed, click to play. Immersive 3D experience right in your browser.' },
+    hero_bottle_label: { zh: '漂流瓶 · 点击拾取', en: 'Bottle · Click to Pick' },
+    hero_bottle_empty: { zh: '还没有留言，快来写下第一条吧～', en: 'No messages yet, drop the first one~' },
+    // 搜索和筛选
+    search_placeholder: { zh: '🔍 搜索游戏...', en: '🔍 Search games...' },
+    filter_all: { zh: '全部', en: 'All' },
+    filter_fps: { zh: '🔫 FPS 射击', en: '🔫 FPS Shooting' },
+    filter_racing: { zh: '🏎️ 赛车竞速', en: '🏎️ Racing' },
+    filter_multiplayer: { zh: '👥 多人游戏', en: '👥 Multiplayer' },
+    add_game_btn: { zh: '➕ 添加游戏', en: '➕ Add Game' },
+    // 漂流瓶
+    bottle_title: { zh: '🍾 漂流瓶', en: '🍾 Message Bottle' },
+    bottle_empty: { zh: '还没有留言，来写第一条吧～', en: 'No messages yet, write the first one~' },
+    bottle_author_ph: { zh: '昵称（可留空）', en: 'Name (optional)' },
+    bottle_msg_ph: { zh: '写下你的留言...', en: 'Write your message...' },
+    // 页脚
+    footer_game_list: { zh: '游戏列表', en: 'Game List' },
+    footer_about: { zh: '关于我们', en: 'About Us' },
+    footer_desc: { zh: '🎮 Game Hub — 精选网页游戏合集 | 点击即玩，无需下载 | 支持所有平台', en: '🎮 Game Hub — Curated Web Games | Click to Play, No Download | All Platforms' },
+    // 游戏卡片
+    play_now: { zh: '立即游玩 →', en: 'Play Now →' },
+    developer_prefix: { zh: '开发商：', en: 'Developer: ' },
+    // 详情模态框
+    modal_features: { zh: '✨ 游戏特色', en: '✨ Game Features' },
+    modal_controls: { zh: '🎮 操作指南', en: '🎮 Controls' },
+    modal_play: { zh: '▶ 立即游玩', en: '▶ Play Now' },
+    // 管理员验证
+    auth_title: { zh: '管理员验证', en: 'Admin Verify' },
+    auth_desc: { zh: '请输入管理密码以进入后台添加游戏', en: 'Enter admin password to add games' },
+    auth_password_ph: { zh: '输入密码', en: 'Enter password' },
+    auth_error: { zh: '❌ 密码错误，请重试', en: '❌ Wrong password, try again' },
+    auth_cancel: { zh: '取消', en: 'Cancel' },
+    auth_confirm: { zh: '✓ 确认登录', en: '✓ Confirm' },
+    // 添加游戏表单
+    addgame_title: { zh: '🕹️ 添加新游戏', en: '🕹️ Add New Game' },
+    form_basic: { zh: '📋 基本信息', en: '📋 Basic Info' },
+    form_url_label: { zh: '游戏链接', en: 'Game URL' },
+    form_url_ph: { zh: 'https://任意游戏网站链接...', en: 'https://any-game-url...' },
+    form_url_hint: { zh: '粘贴任意网页游戏链接，支持 CrazyGames / Poki / itch.io / Kongregate 等所有平台，也可以是自建游戏地址', en: 'Paste any web game link. Supports CrazyGames / Poki / itch.io / Kongregate and all platforms' },
+    form_name_label: { zh: '游戏名称', en: 'Game Name' },
+    form_dev_label: { zh: '开发商', en: 'Developer' },
+    form_dev_ph: { zh: '例如：Blayze Games', en: 'e.g. Blayze Games' },
+    form_rating_label: { zh: '评分 (0-10)', en: 'Rating (0-10)' },
+    form_votes_label: { zh: '票数', en: 'Votes' },
+    form_release_label: { zh: '发布日期', en: 'Release Date' },
+    form_release_ph: { zh: '2024年6月', en: 'June 2024' },
+    form_desc_label: { zh: '游戏简介', en: 'Description' },
+    form_desc_ph: { zh: '简单描述这款游戏的特点...', en: 'Briefly describe this game...' },
+    form_tags_label: { zh: '类型标签', en: 'Tags' },
+    form_tags_ph: { zh: '输入标签，如：射击、多人、3D（留空默认为未分类）', en: 'Add tags, e.g.: shooter, multiplayer, 3D (default: uncategorized)' },
+    form_tag_add: { zh: '+ 添加', en: '+ Add' },
+    form_category_section: { zh: '🏷️ 分类 & 平台', en: '🏷️ Category & Platform' },
+    form_category_label: { zh: '游戏分类', en: 'Category' },
+    form_category_ph: { zh: '-- 选择分类 --', en: '-- Select --' },
+    form_genre_label: { zh: '分类徽章文字', en: 'Genre Badge' },
+    form_genre_ph: { zh: '例如：FPS 射击 / 🏎️ 赛车竞速', en: 'e.g. FPS / 🏎️ Racing' },
+    form_platform_label: { zh: '支持平台（多选）', en: 'Platforms (multiple)' },
+    form_platform_browser: { zh: '浏览器', en: 'Browser' },
+    form_platform_desktop: { zh: '桌面端', en: 'Desktop' },
+    form_platform_mobile: { zh: '手机端', en: 'Mobile' },
+    form_fallback_label: { zh: '封面渐变备选色', en: 'Fallback Gradient' },
+    form_features: { zh: '✨ 游戏特色', en: '✨ Game Features' },
+    form_add_feature: { zh: '+ 添加特色条目', en: '+ Add Feature' },
+    form_controls: { zh: '🎮 操作指南', en: '🎮 Controls' },
+    form_add_control: { zh: '+ 添加操作按键', en: '+ Add Control' },
+    form_logout: { zh: '→ 退出登录并锁定', en: '→ Logout & Lock' },
+    form_cancel: { zh: '取消', en: 'Cancel' },
+    form_submit: { zh: '🎮 发布游戏', en: '🎮 Publish Game' },
+    // 默认值
+    default_uncategorized: { zh: '未分类', en: 'Uncategorized' },
+    default_unknown_dev: { zh: '未知开发商', en: 'Unknown Developer' },
+    default_unknown: { zh: '未知', en: 'Unknown' },
+    // 匿名
+    anonymous: { zh: '匿名', en: 'Anonymous' }
+};
+
+function t(key) {
+    var entry = i18n[key];
+    if (!entry) return key;
+    return entry[currentLang] || entry['zh'] || key;
+}
+
+function switchLang() {
+    currentLang = currentLang === 'zh' ? 'en' : 'zh';
+    localStorage.setItem('gamehub_lang', currentLang);
+    applyLang();
+}
+
+function applyLang() {
+    // 更新语言按钮
+    var langBtn = document.getElementById('langBtn');
+    if (langBtn) langBtn.textContent = currentLang === 'zh' ? '🌐 中文' : '🌐 EN';
+
+    // 更新所有 data-i18n 元素
+    document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        var val = t(key);
+        if (val) el.textContent = val;
+    });
+
+    // 更新所有 data-i18n-placeholder 元素
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n-placeholder');
+        var val = t(key);
+        if (val) el.placeholder = val;
+    });
+
+    // 更新漂流瓶预览空状态
+    var msgs = getBottleMessages();
+    if (msgs.length === 0) {
+        var previewText = document.getElementById('bottlePreviewText');
+        if (previewText) previewText.textContent = t('hero_bottle_empty');
+    }
+}
+
+// ========== Toast 通知 ==========
+let toastTimer = null;
+function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = `toast toast-${type || 'info'} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ========== 密码输入框震动动画 ==========
+const shakeKeyframes = `@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}`;
+if (!document.getElementById('dynamic-styles')) {
+    const styleSheet = document.createElement('style');
+    styleSheet.id = 'dynamic-styles';
+    styleSheet.textContent = shakeKeyframes;
+    document.head.appendChild(styleSheet);
+}
+
+// ========== 漂流瓶留言板 ==========
+const BOTTLE_KEY = 'gamehub_bottle_messages';
+
+function showRandomBottleMessage() {
+    var msgs = getBottleMessages();
+    var previewText = document.getElementById('bottlePreviewText');
+    var previewAuthor = document.getElementById('bottlePreviewAuthor');
+    var heroBottle = document.getElementById('heroBottle');
+
+    if (msgs.length === 0) {
+        previewText.textContent = t('hero_bottle_empty');
+        previewAuthor.textContent = '';
+        return;
+    }
+
+    // 随机选一条
+    var pick = msgs[Math.floor(Math.random() * msgs.length)];
+
+    // 翻转动画
+    heroBottle.style.transform = 'scale(0.95) rotateX(10deg)';
+    setTimeout(function() {
+        previewText.textContent = pick.text;
+        previewText.style.color = 'var(--text)';
+        if (pick.author) {
+            previewAuthor.textContent = '— ' + pick.author + ' · ' + pick.time;
+        } else {
+            previewAuthor.textContent = '— ' + t('anonymous') + ' · ' + pick.time;
+        }
+        heroBottle.style.transform = '';
+    }, 150);
+}
+
+// ========== 漂流瓶留言板 ==========
+
+function initBottlePanel() {
+    renderBottleMessages();
+    updateBottleBadge();
+    showRandomBottleMessage();
+    // 点击遮罩层关闭
+    document.getElementById('bottleOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closeBottlePanel();
+    });
+}
+
+function toggleBottlePanel() {
+    const panel = document.getElementById('bottleOverlay');
+    if (panel.classList.contains('active')) {
+        closeBottlePanel();
+    } else {
+        panel.classList.add('active');
+        document.getElementById('bottleMsgInput').focus();
+    }
+}
+
+function closeBottlePanel() {
+    document.getElementById('bottleOverlay').classList.remove('active');
+}
+
+function sendBottleMessage() {
+    const authorInput = document.getElementById('bottleAuthorInput');
+    const msgInput = document.getElementById('bottleMsgInput');
+    const text = msgInput.value.trim();
+    if (!text) { showToast('❌ 请输入留言内容', 'error'); return; }
+
+    const messages = getBottleMessages();
+    const now = new Date();
+    const timeStr = formatBottleTime(now);
+    const author = authorInput.value.trim();
+
+    messages.unshift({
+        id: Date.now(),
+        text: text,
+        author: author || '',
+        time: timeStr,
+        timestamp: now.getTime()
+    });
+
+    // 最多保留100条
+    if (messages.length > 100) messages.length = 100;
+
+    localStorage.setItem(BOTTLE_KEY, JSON.stringify(messages));
+    msgInput.value = '';
+    authorInput.value = '';
+    renderBottleMessages();
+    updateBottleBadge();
+    showRandomBottleMessage();
+    showToast('🍾 留言已投递到漂流瓶！', 'success');
+}
+
+function getBottleMessages() {
+    try {
+        const data = localStorage.getItem(BOTTLE_KEY);
+        return data ? JSON.parse(data) : [];
+    } catch(e) { return []; }
+}
+
+function renderBottleMessages() {
+    const container = document.getElementById('bottleMessages');
+    const messages = getBottleMessages();
+
+    if (messages.length === 0) {
+        container.innerHTML = '<div class="bottle-empty"><div class="empty-icon">🍾</div>' + t('bottle_empty') + '</div>';
+        return;
+    }
+
+    container.innerHTML = messages.map(function(m) {
+        const authorHtml = m.author ? '<span class="bottle-msg-author">' + escapeHtml(m.author) + '</span>' : '<span style="color:var(--text-muted)">' + t('anonymous') + '</span>';
+        return '<div class="bottle-msg-item">' +
+            '<div class="bottle-msg-text">' + escapeHtml(m.text) + '</div>' +
+            '<div class="bottle-msg-meta">' + authorHtml + ' · ' + escapeHtml(m.time) + '</div>' +
+        '</div>';
+    }).join('');
+}
+
+function updateBottleBadge() {
+    const count = getBottleMessages().length;
+    const badge = document.getElementById('bottleBadge');
+    if (count > 0) {
+        badge.textContent = count;
+        badge.style.display = '';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+function formatBottleTime(date) {
+    var m = date.getMonth() + 1;
+    var d = date.getDate();
+    var h = date.getHours().toString().padStart(2,'0');
+    var min = date.getMinutes().toString().padStart(2,'0');
+    return m + '/' + d + ' ' + h + ':' + min;
+}
+
+function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+}
+
+// ========== 初始化 ==========
+createParticles();
+loadCustomGames();
+initBottlePanel();
+applyLang();
+</script>
+
+</body>
+</html>
